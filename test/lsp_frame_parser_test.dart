@@ -34,7 +34,7 @@ void main() {
       const second = '{"id":2,"text":"Второй"}';
       final combined = [..._encodeLspFrame(first), ..._encodeLspFrame(second)];
 
-      final splitAt = combined.length ~/ 2;
+      final splitAt = combined.length ~/ 3;
       expect(parser.addBytes(combined.sublist(0, splitAt)), isEmpty);
       final rest = parser.addBytes(combined.sublist(splitAt));
 

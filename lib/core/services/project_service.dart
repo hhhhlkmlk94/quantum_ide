@@ -1532,23 +1532,31 @@ fi
     } catch (_) {}
   }
 
+  bool _safeDirExists(String path) {
+    try {
+      return Directory(path).existsSync();
+    } on FileSystemException {
+      return false;
+    }
+  }
+
   String _getAndroidSdkPath() {
     if (Platform.isAndroid) {
       return '/root/android-sdk';
     }
-    if (Directory('/root/android-sdk').existsSync()) {
+    if (_safeDirExists('/root/android-sdk')) {
       return '/root/android-sdk';
     }
-    if (Directory('/usr/lib/android-sdk').existsSync()) {
+    if (_safeDirExists('/usr/lib/android-sdk')) {
       return '/usr/lib/android-sdk';
     }
     final home = Platform.environment['HOME'] ?? '/root';
     final userSdk = p.join(home, 'Android', 'Sdk');
-    if (Directory(userSdk).existsSync()) {
+    if (_safeDirExists(userSdk)) {
       return userSdk;
     }
-    return Platform.environment['ANDROID_HOME'] ?? 
-           Platform.environment['ANDROID_SDK_ROOT'] ?? 
+    return Platform.environment['ANDROID_HOME'] ??
+           Platform.environment['ANDROID_SDK_ROOT'] ??
            p.join(home, 'android-sdk');
   }
 

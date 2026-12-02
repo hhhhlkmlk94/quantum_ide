@@ -217,7 +217,5 @@ class CrdtSyncService extends ChangeNotifier {
 
 final crdtSyncServiceProvider = ChangeNotifierProvider<CrdtSyncService>((ref) {
   final collab = ref.watch(collaborationProvider.notifier);
-  final service = CrdtSyncService(collab);
-  ref.onDispose(() => service.dispose());
-  return service;
+  return CrdtSyncService(collab);
 });

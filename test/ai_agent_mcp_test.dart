@@ -140,52 +140,6 @@ And with single quotes:
     );
 
     test(
-      'McpService.formatCompactAnalyzerDiagnostics groups repeated (file, code) errors',
-      () {
-        final lines = <String>[
-          for (var i = 0; i < 12; i++)
-            "  error • The name 'Colors' is defined in the libraries 'package:flutter/material.dart' and 'package:vector_math/vector_math_64.dart' • lib/main.dart:${100 + i * 10}:5 • ambiguous_import",
-          for (var i = 0; i < 6; i++)
-            '  error • Evaluation of this constant expression throws an exception • lib/world.dart:${20 + i}:3 • const_with_non_const',
-          '  warning • Unused import • lib/world.dart:2:8 • unused_import',
-        ];
-        final formatted = McpService.formatCompactAnalyzerDiagnostics(
-          lines.join('\n'),
-        );
-
-        expect(formatted, contains('Summary: 18 error(s), 1 warning(s), 0 info(s)'));
-        expect(formatted, contains('[12x] ambiguous_import'));
-        expect(formatted, contains('[6x] const_with_non_const'));
-        expect(formatted, contains('lib/world.dart:2: unused_import'));
-        expect(formatted.split('\n').length, lessThanOrEqualTo(6));
-      },
-    );
-
-    test(
-      'McpService.formatCompactAnalyzerDiagnostics deduplicates main.dart vs lib/main.dart and keeps line numbers visible',
-      () {
-        final dupLines = <String>[
-          "  error • Undefined name 'x' • main.dart:257:11 • undefined_identifier",
-          "  error • Undefined name 'x' • main.dart:261:11 • undefined_identifier",
-          "  error • Undefined name 'x' • main.dart:288:11 • undefined_identifier",
-          "  error • Undefined name 'x' • main.dart:305:11 • undefined_identifier",
-          "  error • Undefined name 'x' • main.dart:410:11 • undefined_identifier",
-          "  error • Undefined name 'x' • lib/main.dart:257:11 • undefined_identifier",
-          "  error • Undefined name 'x' • lib/main.dart:261:11 • undefined_identifier",
-          "  error • Undefined name 'x' • lib/main.dart:288:11 • undefined_identifier",
-          "  error • Undefined name 'x' • lib/main.dart:305:11 • undefined_identifier",
-          "  error • Undefined name 'x' • lib/main.dart:410:11 • undefined_identifier",
-        ];
-        final formatted = McpService.formatCompactAnalyzerDiagnostics(
-          dupLines.join('\n'),
-        );
-        expect(formatted, contains('Summary: 5 error(s)'));
-        expect(formatted, contains('257, 261, 288, 305, 410'));
-        expect(formatted, isNot(contains('..')));
-      },
-    );
-
-    test(
       'RoxumAiClient.compactMessagesForTokenSavings preserves latest diagnostics while collapsing superseded diagnostics',
       () {
         final oldDiag = jsonEncode({

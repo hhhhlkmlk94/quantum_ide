@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quantum_ide/core/services/crdt_sync_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
   group('VectorClock', () {
     test('increment and merge preserve causal maximums', () {
       final a = VectorClock()..increment('peerA')..increment('peerA');

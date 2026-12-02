@@ -465,7 +465,7 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
       size.width.round(),
       size.height.round(),
     );
-    if (attached) {
+    if (attached && !_isUpdatingLayout) {
       markNeedsLayout();
       markNeedsPaint();
     }
