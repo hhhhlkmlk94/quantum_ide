@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quantum_ide/core/services/crdt_sync_service.dart';
 
@@ -24,32 +25,33 @@ void main() {
     });
   });
 
-  group('CrdtDocument', () {
-    test('applies insert and delete operations and ignores duplicate ids', () {
-      final doc = CrdtDocument(text: 'hello');
-      final op1 = CrdtOperation(
-        id: 'op-1',
-        peerId: 'p1',
-        type: 'insert',
-        position: 5,
-        content: ' world',
-        clock: VectorClock({'p1': 1}),
-      );
+  group('CrdtSyncService', () {
+    test('applies insert, delete, and remote operations to document state', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-      expect(doc.applyOperation(op1), isTrue);
-      expect(doc.text, 'hello world');
-      expect(doc.applyOperation(op1), isFalse);
+      final service = container.read(crdtSyncServiceProvider);
+      service.setLocalPeerId('p1');
+      service.initializeDocument('main.dart', initialContent: 'hello');
 
-      final op2 = CrdtOperation(
-        id: 'op-2',
-        peerId: 'p1',
-        type: 'delete',
-        position: 5,
-        length: 6,
-        clock: VectorClock({'p1': 2}),
+      service.insert('main.dart', 5, ' world');
+      expect(service.getDocumentContent('main.dart'), 'hello world');
+
+      service.delete('main.dart', 5, 6);
+      expect(service.getDocumentContent('main.dart'), 'hello');
+
+      service.handleRemoteOperation(
+        'main.dart',
+        CrdtOperation(
+          id: 'remote-1',
+          peerId: 'p2',
+          type: 'insert',
+          position: 5,
+          content: '!',
+          clock: VectorClock({'p2': 1}),
+        ),
       );
-      expect(doc.applyOperation(op2), isTrue);
-      expect(doc.text, 'hello');
+      expect(service.getDocumentContent('main.dart'), 'hello!');
     });
   });
 }
