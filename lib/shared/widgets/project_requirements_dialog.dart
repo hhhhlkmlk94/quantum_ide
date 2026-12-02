@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/providers/locale_provider.dart';
 import '../../core/services/project_requirements_service.dart';
 import '../../core/services/project_detector.dart';
 import '../../core/utils/adaptive_dialog_helper.dart';
@@ -58,7 +59,7 @@ class ProjectRequirementsDialog extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Необходимые компоненты',
+                      AppLocaleHelper.byContext(context, '必需组件', 'Required Components', 'Необходимые компоненты'),
                       style: GoogleFonts.inter(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -67,7 +68,12 @@ class ProjectRequirementsDialog extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Проект: ${result.projectName} ($typeLabel)',
+                      AppLocaleHelper.byContext(
+                        context,
+                        '项目：${result.projectName} ($typeLabel)',
+                        'Project: ${result.projectName} ($typeLabel)',
+                        'Проект: ${result.projectName} ($typeLabel)',
+                      ),
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         color: Colors.white60,
@@ -87,7 +93,12 @@ class ProjectRequirementsDialog extends ConsumerWidget {
           const SizedBox(height: 16),
 
           Text(
-            'Для полноценной работы и сборки этого проекта обнаружены недостающие компоненты (${result.missingPackages.length} шт.):',
+            AppLocaleHelper.byContext(
+              context,
+              '检测到构建与运行此项目缺少以下组件（共 ${result.missingPackages.length} 项）：',
+              'Missing components detected for building and running this project (${result.missingPackages.length}):',
+              'Для полноценной работы и сборки этого проекта обнаружены недостающие компоненты (${result.missingPackages.length} шт.):',
+            ),
             style: GoogleFonts.inter(fontSize: 13, color: Colors.white70),
           ),
           const SizedBox(height: 12),
@@ -152,7 +163,7 @@ class ProjectRequirementsDialog extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Не установлен',
+                          AppLocaleHelper.byContext(context, '未安装', 'Not installed', 'Не установлен'),
                           style: GoogleFonts.inter(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -185,7 +196,7 @@ class ProjectRequirementsDialog extends ConsumerWidget {
                   ),
                   icon: const Icon(LucideIcons.download, size: 18),
                   label: Text(
-                    'Установить всё в 1 клик',
+                    AppLocaleHelper.byContext(context, '一键全部安装', 'Install All (1-Click)', 'Установить всё в 1 клик'),
                     style: GoogleFonts.inter(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -205,7 +216,12 @@ class ProjectRequirementsDialog extends ConsumerWidget {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Установка компонентов запущена в терминале (${result.missingPackages.length} шт.)',
+                                AppLocaleHelper.byContext(
+                                  context,
+                                  '已在终端启动组件安装（共 ${result.missingPackages.length} 项）',
+                                  'Started component installation in terminal (${result.missingPackages.length})',
+                                  'Установка компонентов запущена в терминале (${result.missingPackages.length} шт.)',
+                                ),
                               ),
                             ),
                           ],
@@ -232,7 +248,7 @@ class ProjectRequirementsDialog extends ConsumerWidget {
                   ),
                   onPressed: () => Navigator.pop(context),
                   child: Text(
-                    'Позже',
+                    AppLocaleHelper.byContext(context, '稍后再说', 'Later', 'Позже'),
                     style: GoogleFonts.inter(fontSize: 13),
                   ),
                 ),

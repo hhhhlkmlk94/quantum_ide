@@ -11,6 +11,7 @@ import 'package:quantum_ide/core/services/workspace_service.dart';
 import 'package:quantum_ide/core/utils/path_mapper.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:quantum_ide/core/providers/locale_provider.dart';
 import 'package:quantum_ide/l10n/app_localizations.dart';
 
 class GitHubPage extends ConsumerStatefulWidget {
@@ -102,7 +103,10 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
             TextButton.icon(
               onPressed: () => _showCloneByUrlDialog(context),
               icon: const Icon(LucideIcons.link, size: 14, color: Colors.cyanAccent),
-              label: const Text('Клонировать по URL', style: TextStyle(color: Colors.cyanAccent, fontSize: 12)),
+              label: Text(
+                AppLocaleHelper.byContext(context, '通过 URL 克隆', 'Clone by URL', 'Клонировать по URL'),
+                style: const TextStyle(color: Colors.cyanAccent, fontSize: 12),
+              ),
             ),
           ],
         ),
@@ -159,7 +163,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
                       await launchUrl(uri, mode: LaunchMode.externalApplication);
                     },
                     icon: const Icon(LucideIcons.external_link, size: 14),
-                    label: const Text('Создать токен в браузере (1 клик)'),
+                    label: Text(AppLocaleHelper.byContext(context, '在浏览器中生成令牌（一键）', 'Create token in browser (1 click)', 'Создать токен в браузере (1 клик)')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.cyanAccent,
                       side: const BorderSide(color: Colors.cyanAccent, width: 0.8),
@@ -171,7 +175,10 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
                   TextButton.icon(
                     onPressed: () => _showCloneByUrlDialog(context),
                     icon: const Icon(LucideIcons.download, size: 14, color: Colors.white70),
-                    label: const Text('Клонировать публичный репозиторий по ссылке', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    label: Text(
+                      AppLocaleHelper.byContext(context, '通过链接克隆公开仓库', 'Clone public repo by URL', 'Клонировать публичный репозиторий по ссылке'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
                   ),
                 ],
               ),
@@ -216,7 +223,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Клонировать по URL',
+            tooltip: AppLocaleHelper.byContext(context, '通过 URL 克隆', 'Clone by URL', 'Клонировать по URL'),
             icon: const Icon(LucideIcons.link, size: 18, color: Colors.cyanAccent),
             onPressed: () => _showCloneByUrlDialog(context),
           ),
@@ -256,7 +263,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
                 autofocus: true,
                 style: GoogleFonts.inter(color: Colors.white, fontSize: 13),
                 decoration: InputDecoration(
-                  hintText: 'Поиск репозиториев или вставьте URL...',
+                  hintText: AppLocaleHelper.byContext(context, '搜索仓库或粘贴 URL...', 'Search repositories or paste URL...', 'Поиск репозиториев или вставьте URL...'),
                   hintStyle: GoogleFonts.inter(color: Colors.white38, fontSize: 13),
                   isDense: true,
                   filled: true,
@@ -302,14 +309,14 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Репозитории не найдены',
+                              AppLocaleHelper.byContext(context, '未找到仓库', 'No repositories found', 'Репозитории не найдены'),
                               style: GoogleFonts.inter(color: Colors.white54, fontSize: 13),
                             ),
                             const SizedBox(height: 12),
                             OutlinedButton.icon(
                               onPressed: () => _showCloneByUrlDialog(context),
                               icon: const Icon(LucideIcons.link, size: 14),
-                              label: const Text('Клонировать по URL / owner/repo'),
+                              label: Text(AppLocaleHelper.byContext(context, '通过 URL / owner/repo 克隆', 'Clone by URL / owner/repo', 'Клонировать по URL / owner/repo')),
                               style: OutlinedButton.styleFrom(foregroundColor: Colors.cyanAccent),
                             ),
                           ],
@@ -456,7 +463,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
             const Icon(LucideIcons.folder_git_2, size: 18, color: Colors.cyanAccent),
             const SizedBox(width: 8),
             Text(
-              'Клонировать репозиторий',
+              AppLocaleHelper.byContext(context, '克隆仓库', 'Clone Repository', 'Клонировать репозиторий'),
               style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
             ),
           ],
@@ -466,7 +473,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Введите URL репозитория GitHub или формат owner/repo:',
+              AppLocaleHelper.byContext(context, '输入 GitHub 仓库 URL 或 owner/repo 格式：', 'Enter GitHub repository URL or owner/repo:', 'Введите URL репозитория GitHub или формат owner/repo:'),
               style: GoogleFonts.inter(fontSize: 12, color: Colors.white60),
             ),
             const SizedBox(height: 10),
@@ -497,7 +504,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
               controller: branchController,
               style: GoogleFonts.jetBrainsMono(color: Colors.white, fontSize: 12),
               decoration: InputDecoration(
-                hintText: 'Ветка (необязательно, например main)',
+                hintText: AppLocaleHelper.byContext(context, '分支（可选，例如 main）', 'Branch (optional, e.g. main)', 'Ветка (необязательно, например main)'),
                 hintStyle: GoogleFonts.jetBrainsMono(color: Colors.white24, fontSize: 11.5),
                 filled: true,
                 fillColor: Colors.black.withValues(alpha: 0.4),
@@ -510,7 +517,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Отмена', style: TextStyle(color: Colors.white60)),
+            child: Text(AppLocalizations.of(context)!.cancel, style: const TextStyle(color: Colors.white60)),
           ),
           FilledButton.icon(
             onPressed: () {
@@ -530,7 +537,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
               }, explicitBranch: branch.isNotEmpty ? branch : null);
             },
             icon: const Icon(LucideIcons.download, size: 14),
-            label: const Text('Скачать полностью'),
+            label: Text(AppLocaleHelper.byContext(context, '完整克隆', 'Clone Full', 'Скачать полностью')),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF238636),
               foregroundColor: Colors.white,
@@ -578,7 +585,7 @@ class _GitHubPageState extends ConsumerState<GitHubPage> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 suffixIcon: IconButton(
                   icon: const Icon(LucideIcons.clipboard_paste, size: 16, color: Colors.cyanAccent),
-                  tooltip: 'Вставить из буфера обмена',
+                  tooltip: AppLocaleHelper.byContext(context, '从剪贴板粘贴', 'Paste from clipboard', 'Вставить из буфера обмена'),
                   onPressed: () async {
                     final data = await Clipboard.getData('text/plain');
                     if (data?.text != null && data!.text!.isNotEmpty) {

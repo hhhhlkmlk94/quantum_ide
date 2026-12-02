@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path/path.dart' as p;
+import 'package:quantum_ide/core/providers/locale_provider.dart';
 import 'package:quantum_ide/core/services/workspace_service.dart';
 import 'package:quantum_ide/core/services/project_service.dart';
 import 'package:quantum_ide/core/utils/platform_utils.dart';
@@ -75,17 +76,31 @@ class _HomePageState extends ConsumerState<HomePage> {
     messenger.hideCurrentSnackBar();
     final String text;
     if (!result.isSuccess) {
-      text = result.errorMessage ?? 'Ошибка экспорта на SD-карту';
+      text = result.errorMessage ??
+          AppLocaleHelper.byContext(
+            context,
+            '导出到 SD 卡失败',
+            'Failed to export to SD card',
+            'Ошибка экспорта на SD-карту',
+          );
     } else if (projectName != null) {
       final apkPart =
           result.copiedApks > 0 ? ', APK: ${result.copiedApks}' : '';
-      text =
-          'Проект «$projectName» обновлён на SD: ${result.copiedFiles} файлов$apkPart (${result.destinationPath})';
+      text = AppLocaleHelper.byContext(
+        context,
+        '项目“$projectName”已更新到 SD 卡：${result.copiedFiles} 个文件$apkPart（${result.destinationPath}）',
+        'Project "$projectName" updated on SD: ${result.copiedFiles} files$apkPart (${result.destinationPath})',
+        'Проект «$projectName» обновлён на SD: ${result.copiedFiles} файлов$apkPart (${result.destinationPath})',
+      );
     } else {
       final apkPart =
           result.copiedApks > 0 ? ', APK: ${result.copiedApks}' : '';
-      text =
-          'Обновлено на SD: ${result.projectCount} проектов, ${result.copiedFiles} файлов$apkPart (${result.destinationPath})';
+      text = AppLocaleHelper.byContext(
+        context,
+        '已更新到 SD 卡：${result.projectCount} 个项目，${result.copiedFiles} 个文件$apkPart（${result.destinationPath}）',
+        'Updated on SD: ${result.projectCount} projects, ${result.copiedFiles} files$apkPart (${result.destinationPath})',
+        'Обновлено на SD: ${result.projectCount} проектов, ${result.copiedFiles} файлов$apkPart (${result.destinationPath})',
+      );
     }
     messenger.showSnackBar(
       SnackBar(
@@ -107,7 +122,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Проект открыт: ${imported.path}'),
+        content: Text(AppLocaleHelper.byContext(
+          context,
+          '已打开项目：${imported.path}',
+          'Project opened: ${imported.path}',
+          'Проект открыт: ${imported.path}',
+        )),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -298,7 +318,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       _buildRailItem(
                         icon: LucideIcons.git_branch,
-                        tooltip: 'Git и GitHub (Клонирование / Репозитории)',
+                        tooltip: AppLocaleHelper.byContext(
+                          context,
+                          'Git 与 GitHub（克隆 / 仓库）',
+                          'Git & GitHub (Clone / Repos)',
+                          'Git и GitHub (Клонирование / Репозитории)',
+                        ),
                         color: Colors.purpleAccent,
                         onTap: () => context.push('/github'),
                       ),
@@ -310,13 +335,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       _buildRailItem(
                         icon: LucideIcons.package,
-                        tooltip: 'Пакеты и SDK',
+                        tooltip: AppLocaleHelper.byContext(context, '软件包与 SDK', 'Packages & SDK', 'Пакеты и SDK'),
                         color: Colors.amberAccent,
                         onTap: () => context.push('/packages'),
                       ),
                       _buildRailItem(
                         icon: LucideIcons.blocks,
-                        tooltip: 'Инструменты разработчика (SQLite, SFTP, Серверы, DevTools)',
+                        tooltip: AppLocaleHelper.byContext(
+                          context,
+                          '开发者工具（SQLite、SFTP、服务器、DevTools）',
+                          'Developer Tools (SQLite, SFTP, Servers, DevTools)',
+                          'Инструменты разработчика (SQLite, SFTP, Серверы, DevTools)',
+                        ),
                         color: const Color(0xFF00E5FF),
                         onTap: () => _showDeveloperToolsSheet(context),
                       ),
@@ -679,7 +709,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       _buildSidebarItem(
                         icon: LucideIcons.git_branch,
-                        label: 'Git и GitHub',
+                        label: AppLocaleHelper.byContext(context, 'Git 与 GitHub', 'Git & GitHub', 'Git и GitHub'),
                         color: Colors.purpleAccent,
                         onTap: () => context.push('/github'),
                       ),
@@ -691,13 +721,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       _buildSidebarItem(
                         icon: LucideIcons.package,
-                        label: 'Пакеты и SDK',
+                        label: AppLocaleHelper.byContext(context, '软件包与 SDK', 'Packages & SDK', 'Пакеты и SDK'),
                         color: Colors.amberAccent,
                         onTap: () => context.push('/packages'),
                       ),
                       _buildSidebarItem(
                         icon: LucideIcons.blocks,
-                        label: 'Инструменты разработчика',
+                        label: AppLocaleHelper.byContext(context, '开发者工具', 'Developer Tools', 'Инструменты разработчика'),
                         color: const Color(0xFF00E5FF),
                         onTap: () => _showDeveloperToolsSheet(context),
                       ),
@@ -1013,7 +1043,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     size: 14,
                                     color: theme.colorScheme.primary,
                                   ),
-                            tooltip: 'Обновить на SD',
+                            tooltip: AppLocaleHelper.byContext(context, '同步到 SD 卡', 'Update on SD', 'Обновить на SD'),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             onPressed: isExporting ? null : () => _exportSingleProjectToSdCard(project),
@@ -1023,7 +1053,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         if (PlatformUtils.isDesktop) ...[
                           IconButton(
                             icon: const Icon(LucideIcons.folder_open, size: 14, color: Colors.cyanAccent),
-                            tooltip: 'Открыть папку в файловом менеджере (${project.path})',
+                            tooltip: AppLocaleHelper.byContext(
+                              context,
+                              '在文件管理器中打开文件夹 (${project.path})',
+                              'Open folder in file manager (${project.path})',
+                              'Открыть папку в файловом менеджере (${project.path})',
+                            ),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             onPressed: () => PlatformUtils.openInFileManager(project.path),
@@ -1166,7 +1201,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       actions: [
         _buildAppActionButton(
           icon: LucideIcons.blocks,
-          tooltip: 'Инструменты разработчика',
+          tooltip: AppLocaleHelper.byContext(context, '开发者工具', 'Developer Tools', 'Инструменты разработчика'),
           onTap: () => _showDeveloperToolsSheet(context),
         ),
         _buildAppActionButton(
@@ -1215,19 +1250,24 @@ class _HomePageState extends ConsumerState<HomePage> {
         final messenger = ScaffoldMessenger.of(context);
         messenger.hideCurrentSnackBar();
         messenger.showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
-                SizedBox(
+                const SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 ),
-                SizedBox(width: 10),
-                Text('Проверка обновлений QuantumIDE...'),
+                const SizedBox(width: 10),
+                Text(AppLocaleHelper.byContext(
+                  context,
+                  '正在检查 QuantumIDE 更新...',
+                  'Checking QuantumIDE updates...',
+                  'Проверка обновлений QuantumIDE...',
+                )),
               ],
             ),
-            duration: Duration(seconds: 4),
+            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -1244,7 +1284,12 @@ class _HomePageState extends ConsumerState<HomePage> {
             SnackBar(
               content: Text(
                 latestState.errorMessage ??
-                    'QuantumIDE v${latestState.currentVersion} • Установлена актуальная версия',
+                    AppLocaleHelper.byContext(
+                      context,
+                      'QuantumIDE v${latestState.currentVersion} • 已是最新版本',
+                      'QuantumIDE v${latestState.currentVersion} • Up to date',
+                      'QuantumIDE v${latestState.currentVersion} • Установлена актуальная версия',
+                    ),
               ),
               backgroundColor: latestState.errorMessage != null ? Colors.redAccent : null,
               duration: const Duration(seconds: 3),
@@ -1355,7 +1400,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     Row(
                       children: [
                         Text(
-                          'Доступно обновление',
+                          AppLocaleHelper.byContext(context, '发现新版本', 'Update Available', 'Доступно обновление'),
                           style: GoogleFonts.inter(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -1382,7 +1427,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Текущая версия: v${updateState.currentVersion} • Обновление в 1 клик',
+                      AppLocaleHelper.byContext(
+                        context,
+                        '当前版本：v${updateState.currentVersion} • 一键更新',
+                        'Current version: v${updateState.currentVersion} • 1-click update',
+                        'Текущая версия: v${updateState.currentVersion} • Обновление в 1 клик',
+                      ),
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -1399,7 +1449,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     _dismissedUpdateTag = info.versionName;
                   });
                 },
-                tooltip: 'Скрыть',
+                tooltip: AppLocaleHelper.byContext(context, '隐藏', 'Hide', 'Скрыть'),
               ),
             ],
           ),
@@ -1419,7 +1469,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  updateState.statusMessage ?? 'Загрузка...',
+                  updateState.statusMessage ?? AppLocaleHelper.byContext(context, '下载中...', 'Downloading...', 'Загрузка...'),
                   style: GoogleFonts.inter(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
                 ),
                 Text(
@@ -1451,7 +1501,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ElevatedButton.icon(
                   onPressed: () => ref.read(appUpdateServiceProvider.notifier).downloadAndInstallUpdate(info),
                   icon: const Icon(LucideIcons.download, size: 16),
-                  label: const Text('Обновить приложение'),
+                  label: Text(AppLocaleHelper.byContext(context, '更新应用', 'Update App', 'Обновить приложение')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: theme.colorScheme.onPrimary,
@@ -1468,7 +1518,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  child: const Text('Подробнее'),
+                  child: Text(AppLocaleHelper.byContext(context, '详情', 'Details', 'Подробнее')),
                 ),
               ],
             ),
@@ -1532,7 +1582,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Рекомендуемые компоненты',
+                        AppLocaleHelper.byContext(context, '推荐组件', 'Recommended Components', 'Рекомендуемые компоненты'),
                         style: GoogleFonts.inter(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -1540,7 +1590,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                       Text(
-                        'Vulkan 3D, Box64 & Сборка APK',
+                        AppLocaleHelper.byContext(context, 'Vulkan 3D、Box64 与 APK 构建', 'Vulkan 3D, Box64 & APK Build', 'Vulkan 3D, Box64 & Сборка APK'),
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           color: theme.colorScheme.primary,
@@ -1559,7 +1609,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Для максимальной скорости, аппаратного 3D-ускорения Vulkan, эмуляции x86_64 и надежной сборки APK рекомендуется установить следующие пакеты:',
+                    AppLocaleHelper.byContext(
+                      context,
+                      '为获得最佳运行速度、Vulkan 硬件 3D 加速、x86_64 模拟与稳定的 APK 构建，建议安装以下软件包：',
+                      'For best performance, hardware Vulkan 3D acceleration, x86_64 emulation, and reliable APK builds, we recommend installing:',
+                      'Для максимальной скорости, аппаратного 3D-ускорения Vulkan, эмуляции x86_64 и надежной сборки APK рекомендуется установить следующие пакеты:',
+                    ),
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       height: 1.4,
@@ -1618,7 +1673,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    'Требуется',
+                                    AppLocaleHelper.byContext(context, '必需', 'Required', 'Требуется'),
                                     style: GoogleFonts.inter(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -1646,7 +1701,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         },
                       ),
                       Text(
-                        'Больше не показывать при запуске',
+                        AppLocaleHelper.byContext(context, '启动时不再提示', 'Do not show again at startup', 'Больше не показывать при запуске'),
                         style: GoogleFonts.inter(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
@@ -1663,7 +1718,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   }
                   if (ctx.mounted) Navigator.of(ctx).pop();
                 },
-                child: Text('Позже', style: GoogleFonts.inter(color: Colors.white54)),
+                child: Text(AppLocaleHelper.byContext(context, '稍后再说', 'Later', 'Позже'), style: GoogleFonts.inter(color: Colors.white54)),
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
@@ -1673,7 +1728,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 icon: const Icon(LucideIcons.package, size: 16),
-                label: Text('Открыть Менеджер пакетов', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+                label: Text(AppLocaleHelper.byContext(context, '打开包管理器', 'Open Package Manager', 'Открыть Менеджер пакетов'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
                 onPressed: () async {
                   if (doNotShowAgain) {
                     final prefs = await SharedPreferences.getInstance();
@@ -1752,7 +1807,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       runSpacing: 4,
                       children: [
                         Text(
-                          'Рекомендуемые компоненты окружения',
+                          AppLocaleHelper.byContext(context, '推荐环境组件', 'Recommended Environment Components', 'Рекомендуемые компоненты окружения'),
                           style: GoogleFonts.inter(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -1766,7 +1821,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            '${uninstalled.length} доступно',
+                            AppLocaleHelper.byContext(context, '${uninstalled.length} 项可用', '${uninstalled.length} available', '${uninstalled.length} доступно'),
                             style: GoogleFonts.firaCode(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -1778,7 +1833,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Vulkan 3D, Box64, Build Environment Fix и инструменты подписи APK для работы на Android.',
+                      AppLocaleHelper.byContext(
+                        context,
+                        '用于在 Android 上运行的 Vulkan 3D、Box64、构建环境修复与 APK 签名工具。',
+                        'Vulkan 3D, Box64, Build Environment Fix and APK signing tools for Android.',
+                        'Vulkan 3D, Box64, Build Environment Fix и инструменты подписи APK для работы на Android.',
+                      ),
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -1794,7 +1854,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     _dismissedPackagesBanner = true;
                   });
                 },
-                tooltip: 'Скрыть',
+                tooltip: AppLocaleHelper.byContext(context, '隐藏', 'Hide', 'Скрыть'),
               ),
             ],
           ),
@@ -1812,7 +1872,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   });
                 },
                 child: Text(
-                  'Позже',
+                  AppLocaleHelper.byContext(context, '稍后', 'Later', 'Позже'),
                   style: GoogleFonts.inter(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
               ),
@@ -1825,7 +1885,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 icon: const Icon(LucideIcons.package, size: 16),
                 label: Text(
-                  'Настроить пакеты',
+                  AppLocaleHelper.byContext(context, '配置软件包', 'Configure Packages', 'Настроить пакеты'),
                   style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 onPressed: () {
@@ -1857,7 +1917,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Обновление QuantumIDE',
+                    AppLocaleHelper.byContext(context, 'QuantumIDE 更新', 'QuantumIDE Update', 'Обновление QuantumIDE'),
                     style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1877,14 +1937,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        'Версия: v${info.versionName}$sizeMb',
+                        AppLocaleHelper.byContext(context, '版本：v${info.versionName}$sizeMb', 'Version: v${info.versionName}$sizeMb', 'Версия: v${info.versionName}$sizeMb'),
                         style: GoogleFonts.firaCode(fontSize: 12, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
                       ),
                     ),
                     const SizedBox(height: 12),
                     if (info.notes.isNotEmpty) ...[
                       Text(
-                        'Что нового:',
+                        AppLocaleHelper.byContext(context, '更新内容：', "What's New:", 'Что нового:'),
                         style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 6),
@@ -1914,7 +1974,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        state.statusMessage ?? 'Загрузка...',
+                        state.statusMessage ?? AppLocaleHelper.byContext(context, '下载中...', 'Downloading...', 'Загрузка...'),
                         style: GoogleFonts.inter(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -1925,7 +1985,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Закрыть'),
+                child: Text(AppLocaleHelper.byContext(context, '关闭', 'Close', 'Закрыть')),
               ),
               if (!state.isDownloading)
                 ElevatedButton.icon(
@@ -1933,7 +1993,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ref.read(appUpdateServiceProvider.notifier).downloadAndInstallUpdate(info);
                   },
                   icon: const Icon(LucideIcons.download, size: 16),
-                  label: const Text('Скачать и установить'),
+                  label: Text(AppLocaleHelper.byContext(context, '下载并安装', 'Download & Install', 'Скачать и установить')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: theme.colorScheme.onPrimary,
@@ -2293,12 +2353,12 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildStackFilterChips(BuildContext context) {
     final filters = [
-      (id: 'all', label: 'Все проекты', icon: LucideIcons.layers),
+      (id: 'all', label: AppLocaleHelper.byContext(context, '全部项目', 'All Projects', 'Все проекты'), icon: LucideIcons.layers),
       (id: 'flutter', label: 'Flutter / Dart', icon: LucideIcons.smartphone),
       (id: 'android', label: 'Android (Kotlin/Java)', icon: LucideIcons.cpu),
       (id: 'web', label: 'Web / Node.js', icon: LucideIcons.globe),
       (id: 'python', label: 'Python', icon: LucideIcons.terminal),
-      (id: 'other', label: 'Rust / Скрипты', icon: LucideIcons.code),
+      (id: 'other', label: AppLocaleHelper.byContext(context, 'Rust / 脚本', 'Rust / Scripts', 'Rust / Скрипты'), icon: LucideIcons.code),
     ];
 
     return SizedBox(
@@ -2359,8 +2419,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final tools = [
       (
         icon: LucideIcons.package,
-        title: 'Пакеты и SDK (Market)',
-        subtitle: 'Установка компиляторов, библиотек и инструментов Linux',
+        title: AppLocaleHelper.byContext(context, '软件包与 SDK（商店）', 'Packages & SDK (Market)', 'Пакеты и SDK (Market)'),
+        subtitle: AppLocaleHelper.byContext(context, '安装编译器、运行库与 Linux 开发工具', 'Install compilers, libraries, and Linux tools', 'Установка компиляторов, библиотек и инструментов Linux'),
         color: Colors.pinkAccent,
         onTap: () {
           Navigator.pop(context);
@@ -2369,8 +2429,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.server,
-        title: 'Локальные серверы',
-        subtitle: 'Управление запущенными веб-серверами и портами',
+        title: AppLocaleHelper.byContext(context, '本地服务器', 'Local Servers', 'Локальные серверы'),
+        subtitle: AppLocaleHelper.byContext(context, '管理正在运行的 Web 服务器与端口', 'Manage running web servers and ports', 'Управление запущенными веб-серверами и портами'),
         color: theme.colorScheme.error,
         onTap: () {
           Navigator.pop(context);
@@ -2379,8 +2439,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.database,
-        title: 'Инспектор баз данных (SQLite)',
-        subtitle: 'Просмотр таблиц и выполнение SQL-запросов',
+        title: AppLocaleHelper.byContext(context, '数据库查看器（SQLite）', 'Database Inspector (SQLite)', 'Инспектор баз данных (SQLite)'),
+        subtitle: AppLocaleHelper.byContext(context, '浏览数据表并执行 SQL 查询', 'Browse tables and run SQL queries', 'Просмотр таблиц и выполнение SQL-запросов'),
         color: const Color(0xFF10B981),
         onTap: () {
           Navigator.pop(context);
@@ -2389,8 +2449,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.globe,
-        title: 'Удалённый доступ (SFTP / SSH)',
-        subtitle: 'Подключение к внешним серверам и передача файлов',
+        title: AppLocaleHelper.byContext(context, '远程访问（SFTP / SSH）', 'Remote Access (SFTP / SSH)', 'Удалённый доступ (SFTP / SSH)'),
+        subtitle: AppLocaleHelper.byContext(context, '连接远程服务器并传输文件', 'Connect to remote servers and transfer files', 'Подключение к внешним серверам и передача файлов'),
         color: const Color(0xFFFF9100),
         onTap: () {
           Navigator.pop(context);
@@ -2399,8 +2459,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.wrench,
-        title: 'Инженерные утилиты (DevTools)',
-        subtitle: 'Форматирование JSON, проверка Regex, генератор хэшей и цветов',
+        title: AppLocaleHelper.byContext(context, '开发实用工具（DevTools）', 'Engineering Utilities (DevTools)', 'Инженерные утилиты (DevTools)'),
+        subtitle: AppLocaleHelper.byContext(context, 'JSON 格式化、正则测试、哈希与颜色生成器', 'JSON formatter, Regex tester, hash & color generator', 'Форматирование JSON, проверка Regex, генератор хэшей и цветов'),
         color: const Color(0xFF00E5FF),
         onTap: () {
           Navigator.pop(context);
@@ -2409,8 +2469,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.send,
-        title: 'REST API Клиент',
-        subtitle: 'Отправка HTTP-запросов (GET/POST/PUT/DELETE) и просмотр ответов',
+        title: AppLocaleHelper.byContext(context, 'REST API 客户端', 'REST API Client', 'REST API Клиент'),
+        subtitle: AppLocaleHelper.byContext(context, '发送 HTTP 请求（GET/POST/PUT/DELETE）并查看响应', 'Send HTTP requests (GET/POST/PUT/DELETE) and inspect responses', 'Отправка HTTP-запросов (GET/POST/PUT/DELETE) и просмотр ответов'),
         color: const Color(0xFF818CF8),
         onTap: () {
           Navigator.pop(context);
@@ -2419,8 +2479,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.activity,
-        title: 'Сетевой инспектор (Network)',
-        subtitle: 'Мониторинг HTTP/API-запросов, статусов, заголовков и задержек',
+        title: AppLocaleHelper.byContext(context, '网络抓包检查器（Network）', 'Network Inspector', 'Сетевой инспектор (Network)'),
+        subtitle: AppLocaleHelper.byContext(context, '监控 HTTP/API 请求、状态码、请求头与耗时', 'Monitor HTTP/API requests, status codes, headers & latency', 'Мониторинг HTTP/API-запросов, статусов, заголовков и задержек'),
         color: const Color(0xFF34D399),
         onTap: () {
           Navigator.pop(context);
@@ -2429,8 +2489,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.folder_search,
-        title: 'Проводник файлов',
-        subtitle: 'Обзор директорий и быстрый доступ к файлам устройства',
+        title: AppLocaleHelper.byContext(context, '文件管理器', 'File Explorer', 'Проводник файлов'),
+        subtitle: AppLocaleHelper.byContext(context, '浏览目录并快速访问设备文件', 'Browse directories and device files', 'Обзор директорий и быстрый доступ к файлам устройства'),
         color: const Color(0xFFFBBF24),
         onTap: () {
           Navigator.pop(context);
@@ -2470,7 +2530,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   const Icon(LucideIcons.blocks, size: 18, color: Colors.cyanAccent),
                   const SizedBox(width: 10),
                   Text(
-                    'Инструменты разработчика',
+                    AppLocaleHelper.byContext(context, '开发者工具', 'Developer Tools', 'Инструменты разработчика'),
                     style: GoogleFonts.inter(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -2481,7 +2541,12 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Дополнительные утилиты вынесены сюда, чтобы рабочий стол оставался чистым и удобным.',
+                AppLocaleHelper.byContext(
+                  context,
+                  '附加工具统一收纳于此，保持工作区简洁高效。',
+                  'Extra utilities are organized here to keep your workspace clean.',
+                  'Дополнительные утилиты вынесены сюда, чтобы рабочий стол оставался чистым и удобным.',
+                ),
                 style: GoogleFonts.inter(fontSize: 12, color: Colors.white54),
               ),
               const SizedBox(height: 14),
@@ -2560,21 +2625,21 @@ class _HomePageState extends ConsumerState<HomePage> {
       (
         icon: LucideIcons.folder_open,
         label: AppLocalizations.of(context)!.open,
-        subtitle: 'Открыть готовую папку',
+        subtitle: AppLocaleHelper.byContext(context, '打开已有文件夹', 'Open existing folder', 'Открыть готовую папку'),
         color: Colors.cyanAccent,
         onTap: () => _importAndOpenProject(context, ref),
       ),
       (
         icon: LucideIcons.git_branch,
-        label: 'Git и GitHub',
-        subtitle: 'Клонировать репозиторий',
+        label: AppLocaleHelper.byContext(context, 'Git 与 GitHub', 'Git & GitHub', 'Git и GitHub'),
+        subtitle: AppLocaleHelper.byContext(context, '克隆仓库', 'Clone repository', 'Клонировать репозиторий'),
         color: Colors.purpleAccent,
         onTap: () => context.push('/github'),
       ),
       (
         icon: LucideIcons.terminal,
         label: AppLocalizations.of(context)!.terminal,
-        subtitle: 'Консоль Linux и сборка',
+        subtitle: AppLocaleHelper.byContext(context, 'Linux 终端与构建', 'Linux console & build', 'Консоль Linux и сборка'),
         color: const Color(0xFF10B981),
         onTap: () => context.push('/terminal'),
       ),
@@ -2673,7 +2738,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Дополнительные инструменты: Пакеты и SDK, SQLite, SFTP, Серверы, DevTools, ИИ-песочница',
+                    AppLocaleHelper.byContext(
+                      context,
+                      '更多工具：软件包与 SDK、SQLite、SFTP、服务器、DevTools、AI 沙盒',
+                      'More tools: Packages & SDK, SQLite, SFTP, Servers, DevTools, AI Sandbox',
+                      'Дополнительные инструменты: Пакеты и SDK, SQLite, SFTP, Серверы, DevTools, ИИ-песочница',
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(fontSize: 11, color: Colors.white60, fontWeight: FontWeight.w500),
@@ -2716,13 +2786,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                   ),
                 )
               : IconButton(
-                  tooltip: 'Обновить проекты на SD-карте',
+                  tooltip: AppLocaleHelper.byContext(context, '同步项目到 SD 卡', 'Sync projects to SD card', 'Обновить проекты на SD-карте'),
                   visualDensity: VisualDensity.compact,
                   icon: Icon(LucideIcons.hard_drive_upload, size: 18, color: muted),
                   onPressed: _exportAllToSdCard,
                 ),
         IconButton(
-          tooltip: _sortByName ? 'Сортировка: по имени' : 'Сортировка: по дате',
+          tooltip: _sortByName
+              ? AppLocaleHelper.byContext(context, '排序：按名称', 'Sort: By Name', 'Сортировка: по имени')
+              : AppLocaleHelper.byContext(context, '排序：按日期', 'Sort: By Date', 'Сортировка: по дате'),
           visualDensity: VisualDensity.compact,
           icon: Icon(
             _sortByName ? LucideIcons.arrow_down_a_z : LucideIcons.list_filter,
@@ -2765,7 +2837,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         icon: LucideIcons.blocks,
-        label: 'Ещё',
+        label: AppLocaleHelper.byContext(context, '更多', 'More', 'Ещё'),
         color: theme.colorScheme.onSurfaceVariant,
         onTap: () => _showDeveloperToolsSheet(context),
       ),
@@ -2964,7 +3036,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     if (PlatformUtils.isDesktop)
                       IconButton(
-                        tooltip: 'Открыть папку в файловом менеджере',
+                        tooltip: AppLocaleHelper.byContext(context, '在文件管理器中打开文件夹', 'Open folder in file manager', 'Открыть папку в файловом менеджере'),
                         icon: Icon(
                           LucideIcons.folder_open,
                           size: 15,
@@ -3089,7 +3161,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             if (PlatformUtils.isDesktop)
               _buildActionTile(
                 icon: LucideIcons.external_link,
-                label: 'Показать в файловом менеджере',
+                label: AppLocaleHelper.byContext(context, '在文件管理器中显示', 'Show in File Manager', 'Показать в файловом менеджере'),
                 sublabel: project.path,
                 color: Colors.cyanAccent,
                 onTap: () {
@@ -3288,8 +3360,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final projectTemplates = [
       (
         type: ProjectType.flutter,
-        title: "Flutter App",
-        subtitle: "Android, iOS, Web и Desktop на Dart",
+        title: AppLocaleHelper.byContext(context, 'Flutter 应用', 'Flutter App', 'Flutter App'),
+        subtitle: AppLocaleHelper.byContext(context, '基于 Dart 的 Android、iOS、Web 与桌面端应用', 'Android, iOS, Web & Desktop in Dart', 'Android, iOS, Web и Desktop на Dart'),
         icon: LucideIcons.smartphone,
         color: const Color(0xFF38BDF8),
         badge: "Flutter",
@@ -3297,7 +3369,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       (
         type: ProjectType.androidKotlin,
         title: "Android (Kotlin)",
-        subtitle: "Нативное Android-приложение (Kotlin + Gradle)",
+        subtitle: AppLocaleHelper.byContext(context, '原生 Android 应用（Kotlin + Gradle）', 'Native Android app (Kotlin + Gradle)', 'Нативное Android-приложение (Kotlin + Gradle)'),
         icon: LucideIcons.layers,
         color: const Color(0xFF7F52FF),
         badge: "Kotlin",
@@ -3305,14 +3377,14 @@ class _HomePageState extends ConsumerState<HomePage> {
       (
         type: ProjectType.androidJava,
         title: "Android (Java)",
-        subtitle: "Нативное Android-приложение (Java + Gradle)",
+        subtitle: AppLocaleHelper.byContext(context, '原生 Android 应用（Java + Gradle）', 'Native Android app (Java + Gradle)', 'Нативное Android-приложение (Java + Gradle)'),
         icon: LucideIcons.coffee,
         color: const Color(0xFFF89820),
         badge: "Java",
       ),
       (
         type: ProjectType.web,
-        title: "Web / Frontend",
+        title: AppLocaleHelper.byContext(context, 'Web / 前端项目', 'Web / Frontend', 'Web / Frontend'),
         subtitle: "HTML5, CSS3, JavaScript / Vite",
         icon: LucideIcons.globe,
         color: const Color(0xFF00D8FF),
@@ -3320,24 +3392,24 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       (
         type: ProjectType.nodejs,
-        title: "Node.js Backend",
-        subtitle: "REST API, Express и npm",
+        title: AppLocaleHelper.byContext(context, 'Node.js 后端', 'Node.js Backend', 'Node.js Backend'),
+        subtitle: AppLocaleHelper.byContext(context, 'REST API、Express 与 npm', 'REST API, Express & npm', 'REST API, Express и npm'),
         icon: LucideIcons.server,
         color: const Color(0xFF68A063),
         badge: "Node",
       ),
       (
         type: ProjectType.python,
-        title: "Python Project",
-        subtitle: "Скрипты, FastAPI, автоматизация и AI",
+        title: AppLocaleHelper.byContext(context, 'Python 项目', 'Python Project', 'Python Project'),
+        subtitle: AppLocaleHelper.byContext(context, '脚本、FastAPI、自动化与 AI', 'Scripts, FastAPI, Automation & AI', 'Скрипты, FastAPI, автоматизация и AI'),
         icon: LucideIcons.terminal,
         color: const Color(0xFFFFD43B),
         badge: "Python",
       ),
       (
         type: ProjectType.rust,
-        title: "Rust Binary",
-        subtitle: "Системный код на Cargo / Rust",
+        title: AppLocaleHelper.byContext(context, 'Rust 二进制项目', 'Rust Binary', 'Rust Binary'),
+        subtitle: AppLocaleHelper.byContext(context, '基于 Cargo / Rust 的系统代码', 'Systems code with Cargo / Rust', 'Системный код на Cargo / Rust'),
         icon: LucideIcons.cpu,
         color: const Color(0xFFDEA584),
         badge: "Rust",
@@ -3394,7 +3466,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       Future<void> handleSubmit() async {
         final rawName = nameCtrl.text.trim();
         if (rawName.isEmpty) {
-          setState(() => creationError = "Введите название проекта");
+          setState(() => creationError = AppLocaleHelper.byContext(ctx, '请输入项目名称', 'Enter project name', 'Введите название проекта'));
           return;
         }
         setState(() {
@@ -3442,7 +3514,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       final templateColumn = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          sectionLabel("ТИП ПРОЕКТА"),
+          sectionLabel(AppLocaleHelper.byContext(ctx, '项目类型', 'PROJECT TYPE', 'ТИП ПРОЕКТА')),
           ...projectTemplates.map((t) {
             final isSel = selectedType == t.type;
             return InkWell(
@@ -3540,7 +3612,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       final paramsColumn = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          sectionLabel("НАЗВАНИЕ ПРОЕКТА"),
+          sectionLabel(AppLocaleHelper.byContext(ctx, '项目名称', 'PROJECT NAME', 'НАЗВАНИЕ ПРОЕКТА')),
           TextField(
             controller: nameCtrl,
             autofocus: !isEdit,
@@ -3556,7 +3628,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           if (!isEdit && PlatformUtils.isDesktop) ...[
             const SizedBox(height: 14),
-            sectionLabel("ПАПКА РАСПОЛОЖЕНИЯ"),
+            sectionLabel(AppLocaleHelper.byContext(ctx, '所在目录', 'LOCATION FOLDER', 'ПАПКА РАСПОЛОЖЕНИЯ')),
             Row(
               children: [
                 Expanded(
@@ -3572,7 +3644,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
-                  tooltip: "Выбрать папку",
+                  tooltip: AppLocaleHelper.byContext(ctx, '选择文件夹', 'Choose folder', 'Выбрать папку'),
                   onPressed: () async {
                     final picked = await FilePicker.getDirectoryPath(
                       initialDirectory: locationCtrl.text.trim(),
@@ -3595,7 +3667,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      sectionLabel("ДОМЕН (ORG)"),
+                      sectionLabel(AppLocaleHelper.byContext(ctx, '组织域名（ORG）', 'DOMAIN (ORG)', 'ДОМЕН (ORG)')),
                       TextField(
                         controller: orgCtrl,
                         onChanged: (_) {
@@ -3686,7 +3758,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           ],
           if (!isEdit && selectedType == ProjectType.flutter) ...[
             const SizedBox(height: 14),
-            sectionLabel("ЦЕЛЕВЫЕ ПЛАТФОРМЫ"),
+            sectionLabel(AppLocaleHelper.byContext(ctx, '目标平台', 'TARGET PLATFORMS', 'ЦЕЛЕВЫЕ ПЛАТФОРМЫ')),
             Wrap(
               spacing: 6,
               runSpacing: 6,

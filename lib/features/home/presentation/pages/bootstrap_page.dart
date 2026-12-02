@@ -4,6 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:quantum_ide/core/providers/locale_provider.dart';
 import 'package:quantum_ide/core/services/runtime_service.dart';
 import 'package:quantum_ide/core/services/workspace_service.dart';
 
@@ -14,6 +15,9 @@ enum DevStack {
     'Уже в образе: Node.js, npm, Git',
     ['node', 'npm', 'git'],
     isPreinstalled: true,
+    zhLabel: 'Web（JavaScript / TypeScript）',
+    zhDescription: '使用 HTML、CSS 与 JS 框架开发网页和 Web 应用。',
+    zhInstallsSummary: '镜像已内置：Node.js、npm、Git',
   ),
   python(
     'Python',
@@ -21,6 +25,9 @@ enum DevStack {
     'Python 3 в образе; доустанавливается: pip, venv',
     ['python3', 'python3-pip', 'python3-venv'],
     isPreinstalled: true,
+    zhLabel: 'Python',
+    zhDescription: '脚本开发、自动化、数据处理与 Python 后端服务。',
+    zhInstallsSummary: '镜像已内置 Python 3；按需补装：pip、venv',
   ),
   android(
     'Android / Flutter (JDK 17)',
@@ -28,36 +35,54 @@ enum DevStack {
     'JDK 17 и Flutter в образе; доустанавливается при необходимости',
     ['openjdk-17-jdk-headless', 'gradle', 'flutter'],
     isPreinstalled: true,
+    zhLabel: 'Android / Flutter（JDK 17）',
+    zhDescription: '直接在设备上构建 Android APK/AAB 与 Flutter 项目。',
+    zhInstallsSummary: '镜像已内置 JDK 17 与 Flutter；按需补装',
   ),
   java21(
     'Java 21 (OpenJDK 21 LTS)',
     'Modern Java 21 for AGP 8.5+, Gradle 8.10+, and Spring Boot.',
     'Доустанавливается: openjdk-21-jdk-headless',
     ['openjdk-21-jdk-headless'],
+    zhLabel: 'Java 21（OpenJDK 21 LTS）',
+    zhDescription: '面向 AGP 8.5+、Gradle 8.10+ 与 Spring Boot 的现代 Java 21。',
+    zhInstallsSummary: '将安装：openjdk-21-jdk-headless',
   ),
   cpp(
     'C / C++',
     'Fast compiled programs, algorithms, and systems code.',
     'Clang/CMake в образе; доустанавливается: gcc, g++, make, gdb',
     ['gcc', 'g++', 'make', 'cmake', 'gdb'],
+    zhLabel: 'C / C++',
+    zhDescription: '高性能编译程序、算法与系统级代码开发。',
+    zhInstallsSummary: '镜像已内置 Clang/CMake；将补装：gcc、g++、make、gdb',
   ),
   go(
     'Go (Golang)',
     'Fast CLI tools, microservices, and backend APIs.',
     'Доустанавливается: golang-go',
     ['golang-go'],
+    zhLabel: 'Go（Golang）',
+    zhDescription: '高速 CLI 工具、微服务与后端 API 开发。',
+    zhInstallsSummary: '将安装：golang-go',
   ),
   rust(
     'Rust (rustc + cargo)',
     'Systems programming, CLI, and WebAssembly.',
     'Доустанавливается: rustc, cargo',
     ['rustc', 'cargo'],
+    zhLabel: 'Rust（rustc + cargo）',
+    zhDescription: '系统编程、命令行工具与 WebAssembly 开发。',
+    zhInstallsSummary: '将安装：rustc、cargo',
   ),
   php(
     'PHP',
     'Websites and apps with PHP — classic sites and Laravel projects.',
     'Доустанавливается: php-cli, composer',
     ['php-cli', 'composer'],
+    zhLabel: 'PHP',
+    zhDescription: '使用 PHP 开发网站与 Laravel 项目。',
+    zhInstallsSummary: '将安装：php-cli、composer',
   );
 
   final String label;
@@ -65,6 +90,9 @@ enum DevStack {
   final String installsSummary;
   final List<String> packages;
   final bool isPreinstalled;
+  final String zhLabel;
+  final String zhDescription;
+  final String zhInstallsSummary;
 
   const DevStack(
     this.label,
@@ -72,7 +100,17 @@ enum DevStack {
     this.installsSummary,
     this.packages, {
     this.isPreinstalled = false,
+    required this.zhLabel,
+    required this.zhDescription,
+    required this.zhInstallsSummary,
   });
+
+  String localizedLabel(BuildContext context) =>
+      AppLocaleHelper.byContext(context, zhLabel, label, label);
+  String localizedDescription(BuildContext context) =>
+      AppLocaleHelper.byContext(context, zhDescription, description, description);
+  String localizedInstallsSummary(BuildContext context) =>
+      AppLocaleHelper.byContext(context, zhInstallsSummary, installsSummary, installsSummary);
 }
 
 class BootstrapPage extends ConsumerStatefulWidget {
@@ -157,10 +195,18 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
       setState(() {
         _currentStep = 1;
       });
-      _addLog('Включение режима прямого запуска на ядре устройства (Root Mode)...');
+      _addLog(AppLocaleHelper.tr(
+        '正在启用设备内核直接运行模式（Root 模式）...',
+        'Enabling Native Root Kernel mode...',
+        'Включение режима прямого запуска на ядре устройства (Root Mode)...',
+      ));
       await runtime.setUseNativeRootMode(true);
       await runtime.init();
-      _addLog('✓ Среда нативного ядра готова без скачивания Ubuntu.');
+      _addLog(AppLocaleHelper.tr(
+        '✓ 原生内核环境已就绪（无需下载 Ubuntu）。',
+        '✓ Native kernel runtime is ready without downloading Ubuntu.',
+        '✓ Среда нативного ядра готова без скачивания Ubuntu.',
+      ));
       await Future.delayed(const Duration(milliseconds: 300));
       if (mounted) {
         _finishBootstrap();
@@ -288,7 +334,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
               SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: theme.colorScheme.primary)),
               const SizedBox(height: 16),
               Text(
-                'Checking environment…',
+                AppLocaleHelper.byContext(context, '正在检查运行环境…', 'Checking environment…'),
                 style: GoogleFonts.inter(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontSize: 13,
@@ -354,7 +400,12 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Доступно обновление Linux-среды',
+                      AppLocaleHelper.byContext(
+                        context,
+                        'Linux 运行环境有可用更新',
+                        'Linux Environment Update Available',
+                        'Доступно обновление Linux-среды',
+                      ),
                       style: GoogleFonts.outfit(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -363,7 +414,12 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Новый образ Ubuntu 24.04 LTS + Flutter 3.50.0',
+                      AppLocaleHelper.byContext(
+                        context,
+                        '全新 Ubuntu 24.04 LTS + Flutter 3.50.0 镜像',
+                        'New Ubuntu 24.04 LTS + Flutter 3.50.0 Image',
+                        'Новый образ Ubuntu 24.04 LTS + Flutter 3.50.0',
+                      ),
                       style: GoogleFonts.inter(fontSize: 13, color: Colors.amberAccent),
                     ),
                   ],
@@ -383,18 +439,44 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Текущая среда: $currentOs · GLIBC $currentGlibc · Flutter $currentFlutter',
+                  AppLocaleHelper.byContext(
+                    context,
+                    '当前环境：$currentOs · GLIBC $currentGlibc · Flutter $currentFlutter',
+                    'Current environment: $currentOs · GLIBC $currentGlibc · Flutter $currentFlutter',
+                    'Текущая среда: $currentOs · GLIBC $currentGlibc · Flutter $currentFlutter',
+                  ),
                   style: GoogleFonts.jetBrainsMono(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 12),
                 const Text('• Ubuntu 20.04 → Ubuntu 24.04 LTS (Noble)', style: TextStyle(fontSize: 13)),
                 const SizedBox(height: 4),
-                const Text('• GLIBC 2.31 → GLIBC 2.39 (нужно для Dart 3.14 / Flutter 3.50+)', style: TextStyle(fontSize: 13)),
+                Text(
+                  AppLocaleHelper.byContext(
+                    context,
+                    '• GLIBC 2.31 → GLIBC 2.39（Dart 3.14 / Flutter 3.50+ 必需）',
+                    '• GLIBC 2.31 → GLIBC 2.39 (required for Dart 3.14 / Flutter 3.50+)',
+                    '• GLIBC 2.31 → GLIBC 2.39 (нужно для Dart 3.14 / Flutter 3.50+)',
+                  ),
+                  style: const TextStyle(fontSize: 13),
+                ),
                 const SizedBox(height: 4),
-                const Text('• Включены: Git, Node.js, Python 3, Clang/CMake, JDK 17, Flutter 3.50', style: TextStyle(fontSize: 13)),
+                Text(
+                  AppLocaleHelper.byContext(
+                    context,
+                    '• 内置工具：Git、Node.js、Python 3、Clang/CMake、JDK 17、Flutter 3.50',
+                    '• Included: Git, Node.js, Python 3, Clang/CMake, JDK 17, Flutter 3.50',
+                    '• Включены: Git, Node.js, Python 3, Clang/CMake, JDK 17, Flutter 3.50',
+                  ),
+                  style: const TextStyle(fontSize: 13),
+                ),
                 const SizedBox(height: 12),
                 Text(
-                  'Ваши проекты (/root/projects), .ssh, .gitconfig, .gemini и настройки сохранятся автоматически.',
+                  AppLocaleHelper.byContext(
+                    context,
+                    '您的项目（/root/projects）、.ssh、.gitconfig、.gemini 及设置将自动保留。',
+                    'Your projects (/root/projects), .ssh, .gitconfig, .gemini and settings will be preserved automatically.',
+                    'Ваши проекты (/root/projects), .ssh, .gitconfig, .gemini и настройки сохранятся автоматически.',
+                  ),
                   style: GoogleFonts.inter(fontSize: 12.5, color: Colors.greenAccent, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -430,7 +512,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('Позже'),
+                    child: Text(AppLocaleHelper.byContext(context, '稍后再说', 'Later', 'Позже')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -456,7 +538,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                       }
                     },
                     icon: const Icon(LucideIcons.download, size: 18),
-                    label: const Text('Обновить до Ubuntu 24.04'),
+                    label: Text(AppLocaleHelper.byContext(context, '升级到 Ubuntu 24.04', 'Upgrade to Ubuntu 24.04', 'Обновить до Ubuntu 24.04')),
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.amberAccent,
                       foregroundColor: Colors.black,
@@ -495,7 +577,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'QuantumIDE Setup',
+                    AppLocaleHelper.byContext(context, 'QuantumIDE 初始化配置', 'QuantumIDE Setup'),
                     style: GoogleFonts.inter(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -503,7 +585,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                     ),
                   ),
                   Text(
-                    'Guided Private Development Runtime',
+                    AppLocaleHelper.byContext(context, '本地开发运行环境引导配置', 'Guided Private Development Runtime'),
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -530,8 +612,17 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                 Expanded(
                   child: Text(
                     _useNativeRootKernel
-                        ? 'Режим: Прямой запуск на ядре устройства (Root / Без Ubuntu)'
-                        : 'Environment: ${Platform.operatingSystem.toUpperCase()} · Rootfs Ubuntu 24.04 ready',
+                        ? AppLocaleHelper.byContext(
+                            context,
+                            '模式：设备内核直连运行（Root / 无需 Ubuntu）',
+                            'Mode: Direct on device kernel (Root / No Ubuntu)',
+                            'Режим: Прямой запуск на ядре устройства (Root / Без Ubuntu)',
+                          )
+                        : AppLocaleHelper.byContext(
+                            context,
+                            '环境：${Platform.operatingSystem.toUpperCase()} · Ubuntu 24.04 Rootfs 已就绪',
+                            'Environment: ${Platform.operatingSystem.toUpperCase()} · Rootfs Ubuntu 24.04 ready',
+                          ),
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -547,7 +638,12 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
 
           if (Platform.isAndroid) ...[
             Text(
-              'Режим работы ядра (Execution Mode)',
+              AppLocaleHelper.byContext(
+                context,
+                '内核运行模式',
+                'Execution Mode',
+                'Режим работы ядра (Execution Mode)',
+              ),
               style: GoogleFonts.inter(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -602,7 +698,12 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Скачивание контейнера Ubuntu (не требует Root)',
+                            AppLocaleHelper.byContext(
+                              context,
+                              '下载 Ubuntu 容器镜像（无需 Root）',
+                              'Download Ubuntu container (No Root required)',
+                              'Скачивание контейнера Ubuntu (не требует Root)',
+                            ),
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -656,7 +757,12 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'Своё ядро (Root)',
+                                  AppLocaleHelper.byContext(
+                                    context,
+                                    '本地内核（Root）',
+                                    'Native Kernel (Root)',
+                                    'Своё ядро (Root)',
+                                  ),
                                   style: GoogleFonts.inter(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
@@ -669,8 +775,18 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                           const SizedBox(height: 4),
                           Text(
                             _hasRootAccess
-                                ? '✓ Root активен: запуск без скачивания Ubuntu'
-                                : 'Напрямую на ядре устройства без скачивания Ubuntu',
+                                ? AppLocaleHelper.byContext(
+                                    context,
+                                    '✓ Root 已就绪：无需下载 Ubuntu 直接启动',
+                                    '✓ Root active: launch without downloading Ubuntu',
+                                    '✓ Root активен: запуск без скачивания Ubuntu',
+                                  )
+                                : AppLocaleHelper.byContext(
+                                    context,
+                                    '直接在设备内核上运行，无需下载 Ubuntu',
+                                    'Run directly on device kernel without downloading Ubuntu',
+                                    'Напрямую на ядре устройства без скачивания Ubuntu',
+                                  ),
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               color: _hasRootAccess
@@ -690,7 +806,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
 
           if (!_useNativeRootKernel) ...[
             Text(
-              'Select Development Stacks',
+              AppLocaleHelper.byContext(context, '选择开发工具栈', 'Select Development Stacks'),
               style: GoogleFonts.inter(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -699,7 +815,12 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              'В образ уже вшиты: Git, Node.js, Python 3, Clang/CMake, JDK 17 и Flutter. Выберите, что нужно доустановить (уже установленное пропустится автоматически):',
+              AppLocaleHelper.byContext(
+                context,
+                '镜像已内置 Git、Node.js、Python 3、Clang/CMake、JDK 17 与 Flutter。选择需要额外补装的环境（已内置项将自动跳过）：',
+                'Git, Node.js, Python 3, Clang/CMake, JDK 17 and Flutter are pre-installed. Choose additional stacks to install (existing ones are skipped automatically):',
+                'В образ уже вшиты: Git, Node.js, Python 3, Clang/CMake, JDK 17 и Flutter. Выберите, что нужно доустановить (уже установленное пропустится автоматически):',
+              ),
               style: GoogleFonts.inter(
                 fontSize: 12,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -733,8 +854,17 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
               children: [
                 Text(
                   _useNativeRootKernel
-                      ? 'Запустить на своём ядре (Без скачивания Ubuntu)'
-                      : 'Install & Launch Runtime',
+                      ? AppLocaleHelper.byContext(
+                          context,
+                          '使用设备内核启动（无需下载 Ubuntu）',
+                          'Launch on Native Kernel (No Ubuntu Download)',
+                          'Запустить на своём ядре (Без скачивания Ubuntu)',
+                        )
+                      : AppLocaleHelper.byContext(
+                          context,
+                          '安装并启动运行环境',
+                          'Install & Launch Runtime',
+                        ),
                   style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(width: 8),
@@ -799,7 +929,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          stack.label,
+                          stack.localizedLabel(context),
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -816,7 +946,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                             border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.35)),
                           ),
                           child: Text(
-                            'В образе',
+                            AppLocaleHelper.byContext(context, '已内置', 'Preinstalled', 'В образе'),
                             style: GoogleFonts.inter(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -828,7 +958,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    stack.description,
+                    stack.localizedDescription(context),
                     style: GoogleFonts.inter(
                       fontSize: 11.5,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -836,7 +966,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    stack.installsSummary,
+                    stack.localizedInstallsSummary(context),
                     style: GoogleFonts.inter(
                       fontSize: 10.5,
                       color: stack.isPreinstalled
@@ -864,7 +994,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
             SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.primary)),
             const SizedBox(width: 12),
             Text(
-              'Configuring Runtime Environment',
+              AppLocaleHelper.byContext(context, '正在配置运行环境', 'Configuring Runtime Environment'),
               style: GoogleFonts.inter(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -929,7 +1059,7 @@ class _BootstrapPageState extends ConsumerState<BootstrapPage> {
               backgroundColor: theme.colorScheme.error,
               foregroundColor: theme.colorScheme.onError,
             ),
-            child: const Text('Retry Setup'),
+            child: Text(AppLocaleHelper.byContext(context, '重试配置', 'Retry Setup')),
           ),
         ],
       ],

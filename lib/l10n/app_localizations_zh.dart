@@ -2737,43 +2737,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attachImage => '附加图片';
 
   @override
-  String get modeChat => 'Chat';
+  String get modeChat => '对话';
 
   @override
-  String get modeRefactor => 'Refactor';
+  String get modeRefactor => '重构';
 
   @override
-  String get modeAutopilot => 'Autopilot';
+  String get modeAutopilot => '自动托管';
 
   @override
-  String get quickPromptRefactor => 'Refactor';
+  String get quickPromptRefactor => '重构';
 
   @override
-  String get quickPromptRefactorText => 'Refactor this code';
+  String get quickPromptRefactorText => '重构这段代码';
 
   @override
-  String get quickPromptExplain => 'Explain';
+  String get quickPromptExplain => '解释';
 
   @override
-  String get quickPromptExplainText => 'Explain how this code works';
+  String get quickPromptExplainText => '解释这段代码的工作原理';
 
   @override
-  String get quickPromptFixErrors => 'Fix Errors';
+  String get quickPromptFixErrors => '修复错误';
 
   @override
-  String get quickPromptFixErrorsText => 'Find and fix errors in this code';
+  String get quickPromptFixErrorsText => '查找并修复这段代码中的错误';
 
   @override
-  String get quickPromptOptimize => 'Optimize';
+  String get quickPromptOptimize => '优化';
 
   @override
-  String get quickPromptOptimizeText => 'Optimize performance of this code';
+  String get quickPromptOptimizeText => '优化这段代码的性能';
 
   @override
-  String get quickPromptWriteTests => 'Write Tests';
+  String get quickPromptWriteTests => '编写测试';
 
   @override
-  String get quickPromptWriteTestsText => 'Write unit tests for this code';
+  String get quickPromptWriteTestsText => '为这段代码编写单元测试';
 
   @override
   String get actionReadingFile => '正在读取文件';

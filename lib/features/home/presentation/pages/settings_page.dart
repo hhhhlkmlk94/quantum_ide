@@ -34,10 +34,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final isWide = width >= 760;
 
     final categories = [
-      (id: 'all', icon: LucideIcons.layout_grid, label: isRu ? 'Все настройки' : 'All Settings'),
+      (id: 'all', icon: LucideIcons.layout_grid, label: AppLocaleHelper.byContext(context, '全部设置', 'All Settings', 'Все настройки')),
       (id: 'editor', icon: LucideIcons.code, label: AppLocalizations.of(context)!.codeEditor),
       (id: 'appearance', icon: LucideIcons.palette, label: AppLocalizations.of(context)!.interfaceAndLocalization),
-      (id: 'terminal', icon: LucideIcons.terminal, label: isRu ? 'Терминал и Сборка' : 'Terminal & Build'),
+      (id: 'terminal', icon: LucideIcons.terminal, label: AppLocaleHelper.byContext(context, '终端与构建', 'Terminal & Build', 'Терминал и Сборка')),
       (id: 'dsh', icon: LucideIcons.bot, label: 'DeepSeek Harness'),
       (id: 'system', icon: LucideIcons.cpu, label: AppLocalizations.of(context)!.system),
     ];
@@ -290,7 +290,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           _tile(
             context,
             icon: LucideIcons.palette,
-            title: isRu ? 'Тема синтаксиса редактора' : 'Editor Syntax Theme',
+            title: AppLocaleHelper.byContext(context, '编辑器语法主题', 'Editor Syntax Theme', 'Тема синтаксиса редактора'),
             subtitle: _editorThemeName(context, s.editorTheme),
             onTap: () => _showEditorThemeDialog(context, s.editorTheme, sn.setEditorTheme),
           ),
@@ -338,20 +338,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
           _switchTile(
             context,
-            title: isRu ? 'Форматировать при сохранении' : 'Format on Save',
-            subtitle: isRu
-                ? 'Автоматически форматировать код с помощью LSP при сохранении файла'
-                : 'Automatically format code using LSP when saving the file',
+            title: AppLocaleHelper.byContext(context, '保存时格式化', 'Format on Save', 'Форматировать при сохранении'),
+            subtitle: AppLocaleHelper.byContext(
+              context,
+              '保存文件时自动通过 LSP 格式化代码',
+              'Automatically format code using LSP when saving the file',
+              'Автоматически форматировать код с помощью LSP при сохранении файла',
+            ),
             value: s.formatOnSave,
             onChanged: sn.setFormatOnSave,
           ),
           _tile(
             context,
             icon: LucideIcons.keyboard,
-            title: isRu ? 'Звук клавиатуры (ASMR Switches)' : 'Keyboard Sound (ASMR Switches)',
-            subtitle: isRu
-                ? 'Выбор механических свитчей (Cherry Blue, Holy Panda) и отклика'
-                : 'Select mechanical switches and tactile sound',
+            title: AppLocaleHelper.byContext(context, '键盘音效 (ASMR 轴体)', 'Keyboard Sound (ASMR Switches)', 'Звук клавиатуры (ASMR Switches)'),
+            subtitle: AppLocaleHelper.byContext(
+              context,
+              '选择机械键盘轴体音效（Cherry Blue、Holy Panda）与按键反馈',
+              'Select mechanical switches and tactile sound',
+              'Выбор механических свитчей (Cherry Blue, Holy Panda) и отклика',
+            ),
             onTap: () => KeyboardSoundService.showSwitchSelectorDialog(context),
           ),
         ]),
@@ -460,15 +466,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     // ─── 4. Терминал, Сборка и SDK ───────────────────────────────────────────
     if (showAll || _selectedCategory == 'terminal') {
       widgets.addAll([
-        _sectionHeader(context, isRu ? 'Терминал, Сборка APK и SDK' : 'Terminal, APK Build & SDK'),
+        _sectionHeader(context, AppLocaleHelper.byContext(context, '终端、APK 构建与 SDK', 'Terminal, APK Build & SDK', 'Терминал, Сборка APK и SDK')),
         _settingsGroup(context, [
           _tile(
             context,
             icon: LucideIcons.sliders_horizontal,
-            title: isRu ? 'Кастомизация UI и кнопок терминала' : 'Customize UI & Virtual Keys',
-            subtitle: isRu
-                ? 'Настройка высоты кнопок, шрифта, порядка и вкладок'
-                : 'Adjust button height, font size, tabs and layout',
+            title: AppLocaleHelper.byContext(context, '自定义界面与虚拟按键', 'Customize UI & Virtual Keys', 'Кастомизация UI и кнопок терминала'),
+            subtitle: AppLocaleHelper.byContext(
+              context,
+              '调整按键高度、字体大小、排列顺序与标签页',
+              'Adjust button height, font size, tabs and layout',
+              'Настройка высоты кнопок, шрифта, порядка и вкладок',
+            ),
             onTap: () => UiCustomizerModal.show(context, isRu: isRu),
           ),
           _tile(
@@ -488,7 +497,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           _tile(
             context,
             icon: LucideIcons.type,
-            title: isRu ? 'Шрифт терминала' : 'Terminal Font Family',
+            title: AppLocaleHelper.byContext(context, '终端字体', 'Terminal Font Family', 'Шрифт терминала'),
             subtitle: s.terminalFontFamily,
             onTap: () => _showFontFamilyDialog(context, s.terminalFontFamily, sn.setTerminalFontFamily),
           ),
@@ -509,10 +518,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           _tile(
             context,
             icon: LucideIcons.smartphone,
-            title: isRu ? 'Мульти-симулятор экранов' : 'Device Screen Simulator',
-            subtitle: isRu
-                ? 'Предпросмотр интерфейса под размеры телефонов и планшетов'
-                : 'Simulate phone and tablet viewports',
+            title: AppLocaleHelper.byContext(context, '多设备屏幕模拟器', 'Device Screen Simulator', 'Мульти-симулятор экранов'),
+            subtitle: AppLocaleHelper.byContext(
+              context,
+              '模拟手机与平板屏幕尺寸进行界面预览',
+              'Simulate phone and tablet viewports',
+              'Предпросмотр интерфейса под размеры телефонов и планшетов',
+            ),
             onTap: () => DeviceSimulatorDialog.show(context),
           ),
         ]),
@@ -522,14 +534,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     // ─── 4.5. DeepSeek Harness (AI Agent) ────────────────────────────────────
     if (showAll || _selectedCategory == 'dsh') {
+      final notSetLabel = AppLocaleHelper.byContext(context, '未设置', 'Not set', 'Не указан');
       widgets.addAll([
-        _sectionHeader(context, isRu ? 'AI-агент и API-ключи' : 'AI Agent & API Keys'),
+        _sectionHeader(context, AppLocaleHelper.byContext(context, 'AI 代理与 API 密钥', 'AI Agent & API Keys', 'AI-агент и API-ключи')),
         _settingsGroup(context, [
           _tile(
             context,
             icon: LucideIcons.key,
             title: 'DeepSeek API Key',
-            subtitle: s.deepseekApiKey.isNotEmpty ? '••••••••' : (isRu ? 'Не указан' : 'Not set'),
+            subtitle: s.deepseekApiKey.isNotEmpty ? '••••••••' : notSetLabel,
             onTap: () => _showTextInputDialog(
               context,
               'DeepSeek API Key',
@@ -542,7 +555,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             context,
             icon: LucideIcons.network,
             title: 'OpenRouter API Key',
-            subtitle: s.openrouterApiKey.isNotEmpty ? '••••••••' : (isRu ? 'Не указан (доступ ко всем моделям)' : 'Not set (all models access)'),
+            subtitle: s.openrouterApiKey.isNotEmpty
+                ? '••••••••'
+                : AppLocaleHelper.byContext(context, '未设置（可访问全部模型）', 'Not set (all models access)', 'Не указан (доступ ко всем моделям)'),
             onTap: () => _showTextInputDialog(
               context,
               'OpenRouter API Key',
@@ -555,7 +570,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             context,
             icon: LucideIcons.bot,
             title: 'OpenAI API Key',
-            subtitle: s.openaiApiKey.isNotEmpty ? '••••••••' : (isRu ? 'Не указан' : 'Not set'),
+            subtitle: s.openaiApiKey.isNotEmpty ? '••••••••' : notSetLabel,
             onTap: () => _showTextInputDialog(
               context,
               'OpenAI API Key',
@@ -568,7 +583,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             context,
             icon: LucideIcons.sparkles,
             title: 'Anthropic Claude Key',
-            subtitle: s.anthropicApiKey.isNotEmpty ? '••••••••' : (isRu ? 'Не указан' : 'Not set'),
+            subtitle: s.anthropicApiKey.isNotEmpty ? '••••••••' : notSetLabel,
             onTap: () => _showTextInputDialog(
               context,
               'Anthropic API Key',
@@ -593,20 +608,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               return _tile(
                 context,
                 icon: LucideIcons.memory_stick,
-                title: isRu ? 'Очистить фоновую память (Gradle / LSP)' : 'Free Background RAM (Gradle / LSP)',
-                subtitle: isRu
-                    ? 'Quantum IDE использует ${stats.appRamFormatted} • Свободно на устройстве: ${stats.deviceRamAvailableGB.toStringAsFixed(1)} из ${stats.ramTotalGB.toStringAsFixed(1)} GB'
-                    : 'Quantum IDE uses ${stats.appRamFormatted} • Device free: ${stats.deviceRamAvailableGB.toStringAsFixed(1)} GB',
-                trailing: _badge(context, isRu ? 'ОЧИСТИТЬ' : 'FREE RAM', Colors.cyanAccent),
+                title: AppLocaleHelper.byContext(context, '清理后台内存（Gradle / LSP）', 'Free Background RAM (Gradle / LSP)', 'Очистить фоновую память (Gradle / LSP)'),
+                subtitle: AppLocaleHelper.byContext(
+                  context,
+                  'QuantumIDE 已占用 ${stats.appRamFormatted} • 设备可用：${stats.deviceRamAvailableGB.toStringAsFixed(1)} / ${stats.ramTotalGB.toStringAsFixed(1)} GB',
+                  'Quantum IDE uses ${stats.appRamFormatted} • Device free: ${stats.deviceRamAvailableGB.toStringAsFixed(1)} GB',
+                  'Quantum IDE использует ${stats.appRamFormatted} • Свободно на устройстве: ${stats.deviceRamAvailableGB.toStringAsFixed(1)} из ${stats.ramTotalGB.toStringAsFixed(1)} GB',
+                ),
+                trailing: _badge(context, AppLocaleHelper.byContext(context, '清理内存', 'FREE RAM', 'ОЧИСТИТЬ'), Colors.cyanAccent),
                 onTap: () async {
                   await ref.read(systemStatsProvider.notifier).freeBackgroundMemory(force: true);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          isRu
-                              ? 'Фоновые демоны Gradle/Kotlin остановлены, память освобождена'
-                              : 'Background daemons stopped, memory freed',
+                          AppLocaleHelper.byContext(
+                            context,
+                            'Gradle/Kotlin 后台守护进程已停止，内存已释放',
+                            'Background daemons stopped, memory freed',
+                            'Фоновые демоны Gradle/Kotlin остановлены, память освобождена',
+                          ),
                         ),
                       ),
                     );
@@ -632,17 +653,25 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           _tile(
             context,
             icon: LucideIcons.network,
-            title: 'Network Inspector & cURL',
-            subtitle: isRu
-                ? 'Инспектор HTTP/REST запросов и экспорт в cURL'
-                : 'Inspect HTTP/REST requests and export cURL',
+            title: AppLocaleHelper.byContext(context, '网络抓包与 cURL 导出', 'Network Inspector & cURL', 'Network Inspector & cURL'),
+            subtitle: AppLocaleHelper.byContext(
+              context,
+              '查看 HTTP/REST 请求并导出为 cURL',
+              'Inspect HTTP/REST requests and export cURL',
+              'Инспектор HTTP/REST запросов и экспорт в cURL',
+            ),
             onTap: () => NetworkInspectorService.showInspector(context),
           ),
           _tile(
             context,
             icon: LucideIcons.activity,
-            title: isRu ? 'Системные логи (Talker)' : 'System Logs (Talker)',
-            subtitle: isRu ? 'Журнал работы IDE и диагностика' : 'IDE diagnostics and runtime logs',
+            title: AppLocaleHelper.byContext(context, '系统日志（Talker）', 'System Logs (Talker)', 'Системные логи (Talker)'),
+            subtitle: AppLocaleHelper.byContext(
+              context,
+              'IDE 运行诊断与日志记录',
+              'IDE diagnostics and runtime logs',
+              'Журнал работы IDE и диагностика',
+            ),
             onTap: () => context.push('/logs'),
           ),
           _tile(
@@ -1065,14 +1094,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       {'id': 'monokai', 'name': 'Monokai'},
       {'id': 'android-studio', 'name': 'Android Studio (Darcula)'},
     ];
-    final isRu = Localizations.localeOf(context).languageCode == 'ru';
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: theme.colorScheme.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          isRu ? 'Тема синтаксиса редактора' : 'Editor Syntax Theme',
+          AppLocaleHelper.byContext(context, '编辑器语法主题', 'Editor Syntax Theme', 'Тема синтаксиса редактора'),
           style: GoogleFonts.inter(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold),
         ),
         content: SizedBox(
@@ -1339,7 +1367,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       case 'fr':
         return 'Français';
       case 'zh':
-        return '中文';
+        return '简体中文';
       default:
         return code.toUpperCase();
     }
@@ -1353,7 +1381,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ['ru', 'Русский'],
       ['es', 'Español'],
       ['fr', 'Français'],
-      ['zh', '中文'],
+      ['zh', '简体中文'],
     ];
     showDialog(
       context: context,
