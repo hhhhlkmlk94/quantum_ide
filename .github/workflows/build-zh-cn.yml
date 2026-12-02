@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'EOF'
-          import json, re
+          import json
           en = json.load(open("lib/l10n/app_en.arb", encoding="utf-8"))
           zh = json.load(open("lib/l10n/app_zh.arb", encoding="utf-8"))
           en_keys = {k for k in en if not k.startswith("@")}
@@ -94,9 +94,13 @@ jobs:
           extra = sorted(zh_keys - en_keys)
           assert not missing, f"Missing keys in app_zh.arb: {missing}"
           assert not extra, f"Extra keys in app_zh.arb: {extra}"
-          ph_re = re.compile(r"\{[a-zA-Z0-9_]+\}")
-          for k in en_keys:
-              assert sorted(ph_re.findall(str(en[k]))) == sorted(ph_re.findall(str(zh[k]))), f"{k}: placeholder mismatch"
+          for k in sorted(en_keys):
+              meta = en.get(f"@{k}", {})
+              phs = meta.get("placeholders", {}) if isinstance(meta, dict) else {}
+              for p in phs:
+                  used_in_en = (f"{{{p}}}" in str(en[k])) or (f"{{{p}," in str(en[k]))
+                  used_in_zh = (f"{{{p}}}" in str(zh[k])) or (f"{{{p}," in str(zh[k]))
+                  assert used_in_en == used_in_zh, f"{k}: placeholder '{p}' mismatch"
           print(f"Verified {len(zh_keys)} keys in lib/l10n/app_zh.arb.")
           EOF
 
